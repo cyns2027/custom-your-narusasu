@@ -12,6 +12,7 @@
   const aboutButton = document.getElementById('aboutButton');
   let running = false;
   let activeId = null;
+  let modalReturnTarget = null;
 
   // Preserve v3.5.3 opening animation timing.
   requestAnimationFrame(() => {
@@ -34,8 +35,6 @@
   }
 
   const publishedNewest = () => published().slice().sort((a,b) => dateValue(b) - dateValue(a));
-  const futureNearest = () => future().slice().sort((a,b) => dateValue(a) - dateValue(b));
-
   function uniqueById(items){
     const seen = new Set();
     return items.filter(item => {
@@ -45,18 +44,16 @@
     });
   }
 
-  function releaseCardHtml(r, mode='released'){
-    const isNext = mode === 'next';
+  function releaseCardHtml(r){
     const media = r.thumbnail
       ? `<img src="${escapeHtml(r.thumbnail)}" alt="${escapeHtml(r.thumbnailAlt || r.title || r.name || '')}">`
       : `<span class="release-thumb-empty" aria-hidden="true"></span>`;
 
     return `
       <button
-        class="release-card${isNext ? ' is-next' : ''}"
+        class="release-card"
         type="button"
         data-release-id="${escapeHtml(r.id)}"
-        ${isNext ? 'disabled aria-disabled="true"' : ''}
         aria-label="${escapeHtml(`${r.dateLabel || ''} ${r.name || r.title || ''}`.trim())}"
       >
         <span class="release-thumb">
@@ -66,13 +63,12 @@
             <strong class="release-card-name">${escapeHtml(r.name || r.title || 'INFORMATION')}</strong>
           </span>
         </span>
-        ${r.pinned && !isNext ? '<span class="release-card-pin" aria-label="Pinned">PIN</span>' : ''}
+        ${r.pinned ? '<span class="release-card-pin" aria-label="Pinned">PIN</span>' : ''}
       </button>`;
   }
 
   function firstReleasePanel(){
     const pub = publishedNewest();
-    const next = futureNearest()[0] || null;
     const pinned = pub
       .filter(r => r.pinned)
       .sort((a,b) => (Number(a.pinOrder)||999) - (Number(b.pinOrder)||999));
@@ -83,11 +79,10 @@
     const pinnedTop = pinned.slice(0,3);
 
     // 2段目以降は、
-    // 最新OPEN → NEXT → 4件目以降のPIN → その他OPEN
+    // 最新OPEN → 4件目以降のPIN → その他OPEN
     // の順で埋める。重複は自動除外。
     const fillers = uniqueById([
       pub[0] || null,
-      next,
       ...pinned.slice(3),
       ...pub
     ]).filter(item => !pinnedTop.some(pin => pin.id === item.id));
@@ -112,7 +107,6 @@
 
   function renderReleases(){
     const first = firstReleasePanel();
-    const next = futureNearest()[0] || null;
     const pages = [first, ...remainingReleasePanels(first)];
 
     if(!pages.some(page => page.length)){
@@ -125,17 +119,14 @@
         ${pages.map((page,pageIndex) => `
           <div class="release-page" data-release-page-panel="${pageIndex}">
             <div class="release-grid">
-              ${page.map(r => releaseCardHtml(
-                r,
-                (!r.published && next && r.id===next.id) ? 'next' : 'released'
-              )).join('')}
+              ${page.map(r => releaseCardHtml(r)).join('')}
             </div>
           </div>`).join('')}
       </div>
       ${renderCarouselDots(pages.length)}
       <button class="release-all-button" id="releaseAllButton" type="button">OPEN ALL</button>`;
 
-    releaseList.querySelectorAll('.release-card:not(.is-next)').forEach(btn => {
+    releaseList.querySelectorAll('.release-card').forEach(btn => {
       btn.addEventListener('click', () => openRelease(btn.dataset.releaseId, true));
     });
 
@@ -198,7 +189,7 @@
       <div class="release-all-grid">${cards}</div>`;
 
     modalContent.querySelectorAll('[data-all-release-id]').forEach(btn => {
-      btn.addEventListener('click', () => openRelease(btn.dataset.allReleaseId, true));
+      btn.addEventListener('click', () => openRelease(btn.dataset.allReleaseId, true, 'all'));
     });
 
     modal.classList.add('show');
@@ -217,7 +208,6 @@
   function syncMachine(){
     const target = nextCapsule();
     if(!target){
-      const next = future()[0];
       turnButton.disabled = true;
       turnButton.textContent = 'ハンドルをまわす';
       return;
@@ -288,11 +278,12 @@
     return true;
   }
 
-  function openRelease(id, updateHash=true){
+  function openRelease(id, updateHash=true, returnTarget=null){
     if(modalKicker){ modalKicker.hidden = false; modalKicker.textContent = 'RELEASED INFORMATION'; }
     const r = releases.find(x => x.id === id && x.published);
     if(!r) return false;
     activeId = r.id;
+    modalReturnTarget = returnTarget;
     setOpened(r.id);
     if(r.type === 'rally' && window.CYNS_RALLY){
       modalContent.innerHTML = `<div class="modal-heading"><h2 id="modalTitle">${escapeHtml(r.title || 'POSTCARD RALLY')}</h2><div class="modal-date">${escapeHtml(r.dateLabel)}</div></div><div class="modal-special" id="rallyMount"></div>`;
@@ -311,10 +302,20 @@
 
   function closeModal(){
     if(!modal.classList.contains('show')) return;
+
+    // OPEN ALLから個別告知を開いた場合は、
+    // モーダル自体を閉じずにOPEN ALLへ戻る。
+    if(modalReturnTarget === 'all' && activeId !== 'all'){
+      modalReturnTarget = null;
+      openAllReleases(true);
+      return;
+    }
+
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden','true');
     document.body.style.overflow = '';
     activeId = null;
+    modalReturnTarget = null;
     if(modalKicker){ modalKicker.hidden = false; modalKicker.textContent = 'RELEASED INFORMATION'; }
     if(location.hash) history.replaceState(null,'',location.pathname + location.search);
   }

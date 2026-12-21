@@ -426,3 +426,126 @@ body::before{
     line-height:1.22;
   }
 }
+/* =========================================================
+   OPEN ALL thumbnail size fix
+   スマホでもサムネイルを完全な正方形に固定
+   ========================================================= */
+
+.release-all-card{
+  min-width:0;
+}
+
+.release-all-thumb{
+  position:relative;
+  display:block;
+  width:100%;
+  aspect-ratio:1 / 1;
+  overflow:hidden;
+  background:#eceeef;
+}
+
+.release-all-thumb > img,
+.release-all-thumb > .release-thumb-empty{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+.release-all-thumb > img{
+  object-fit:cover;
+}
+/* =========================================================
+   OPEN ALL mobile alignment fix
+   カードとサムネイルを上端・正方形で完全固定
+   ========================================================= */
+
+.release-all-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  align-items:start;
+  justify-items:stretch;
+}
+
+.release-all-card{
+  display:flex;
+  flex-direction:column;
+  align-self:start;
+  justify-self:stretch;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:0;
+  vertical-align:top;
+}
+
+.release-all-thumb{
+  position:relative;
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  height:auto;
+  aspect-ratio:1 / 1;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  line-height:0;
+  background:#eceeef;
+}
+
+.release-all-thumb img{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  margin:0;
+  object-fit:cover;
+}
+
+.release-all-meta{
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  margin:0;
+  padding-top:6px;
+}
+/* =========================================================
+   ABOUT modal close button position fix
+   ========================================================= */
+
+#modalClose{
+  position:absolute;
+  top:18px;
+  right:18px;
+  left:auto;
+}
+/* =========================================================
+   OPEN ALL desktop layout
+   PCのみモーダルを広げて4列表示
+   ========================================================= */
+
+@media (min-width: 900px){
+
+  #modalPanel:has(.release-all-grid){
+    width:min(92vw, 1100px);
+    max-width:1100px;
+  }
+
+  .release-all-grid{
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:14px;
+  }
+
+  .release-all-meta strong{
+    font-size:14px;
+    line-height:1.35;
+  }
+
+  .release-all-meta small{
+    margin-top:4px;
+    font-size:11px;
+    line-height:1.2;
+  }
+}
