@@ -233,7 +233,8 @@
 
   function informationHtml(r){
     const image = r.image ? `<div class="modal-media"><img src="${escapeHtml(r.image)}" alt="${escapeHtml(r.imageAlt || '')}">${r.imageCaption ? `<div class="modal-caption">${escapeHtml(r.imageCaption)}</div>` : ''}</div>` : '';
-    const cta = r.ctaText && r.ctaUrl ? `<a class="modal-action" href="${escapeHtml(r.ctaUrl)}">${escapeHtml(r.ctaText)}</a>` : '';
+    const ctaTarget = r.id === "prompt-gacha" ? ' target="_blank" rel="noopener noreferrer"' : '';
+    const cta = r.ctaText && r.ctaUrl ? `<a class="modal-action" href="${escapeHtml(r.ctaUrl)}"${ctaTarget}>${escapeHtml(r.ctaText)}</a>` : '';
     return `<div class="modal-heading"><h2 id="modalTitle">${escapeHtml(r.title || r.name)}</h2><div class="modal-date">${escapeHtml(r.dateLabel)}</div></div>${image}<div class="modal-body">${bodyHtml(r.body)}</div>${cta}`;
   }
 
