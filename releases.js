@@ -244,7 +244,7 @@ window.CYNS_RELEASES = [
 
     // モーダル内画像。
     // 不要なら空欄。
-    image: "./assets/releases/20261224_prompt-gacha.png",
+    image: "",
 
     // モーダル内画像の代替テキスト。
     imageAlt: "",
