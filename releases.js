@@ -208,17 +208,17 @@ window.CYNS_RELEASES = [
     sortDate: "2026-12-24",
 
     // OPEN ALL一覧などで使用する名称。
-    name: "NARUSASU PROMPT GACHA",
+    name: "NARUSASU お題ガチャ OPEN",
 
     // 更新内容の簡潔な補足。
     teaser: "NARUSASU お題ガチャ OPEN",
 
     // トップカード用正方形サムネイル。
     // 公開日にassets/releases/内の画像パスを入力。
-    thumbnail: "",
+    thumbnail: "./assets/releases/20261224_prompt-gacha.png",
 
     // サムネイルの代替テキスト。
-    thumbnailAlt: "",
+    thumbnailAlt: "NARUSASU お題ガチャ",
 
     // トップ1ページ目に固定する場合 true。
     // お題ガチャを長期間トップに残したい場合はtrueにしてもOK。
@@ -231,7 +231,7 @@ window.CYNS_RELEASES = [
     // false = NEXT
     // true = OPEN
     // 12/24公開時にtrueへ変更。
-    published: false,
+    published: true,
 
     // 通常のお知らせ。
     type: "information",
@@ -240,7 +240,7 @@ window.CYNS_RELEASES = [
 
     // モーダルの大見出し。
     // 例："NARUSASU PROMPT GACHA"
-    title: "",
+    title: "NARUSASU お題ガチャ OPEN！",
 
     // モーダル内画像。
     // 不要なら空欄。
@@ -253,16 +253,21 @@ window.CYNS_RELEASES = [
     imageCaption: "",
 
     // モーダル本文。
-    body: [],
+    body: [
+  "𝑴𝒆𝒓𝒓𝒚 𝑿𝒎𝒂𝒔 𝑵𝒂𝒓𝒖𝑺𝒂𝒔𝒖 𝑳𝒐𝒗𝒆𝒓𝒔 🎄✨",
+  "【NARUSASU お題ガチャ】オープンしました！",
+  "好きなお題が出るまで、何度でも回せます✨",
+  "漫画・小説・イラスト・コスプレ・萌え語りなど、好きなかたちで自由に遊んでください❣️"
+],
 
     // モーダル下部CTAボタン文字。
     // 例："お題ガチャをまわす"
-    ctaText: "",
+    ctaText: "お題ガチャをまわす",
 
     // CTAリンク先。
     // お題ガチャは /gacha/ へのリンクを設定する想定。
     // 例："./gacha/"
-    ctaUrl: ""
+    ctaUrl: "https://cyns2027.github.io/custom-your-narusasu/gacha/"
   }
 
 ];
