@@ -53,12 +53,41 @@ button,a.share{appearance:none;border:1px solid var(--ink);border-radius:999px;p
 .flash{animation:pop .22s ease}
 @keyframes pop{0%{transform:scale(.96);opacity:.45}100%{transform:scale(1);opacity:1}}
 @media(max-width:430px){.machine{box-shadow:5px 5px 0 var(--ink)}.shares{grid-template-columns:1fr}}
+
+/* Language selector — same compact native-select treatment as the invitation page. */
+.language{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 18px;font-size:11px;font-weight:900;line-height:1.4}
+.language label{letter-spacing:.06em;color:var(--muted)}
+.language select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:0;padding:7px 8px;max-width:100%;min-width:130px;cursor:pointer}
+.language select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+html:not([lang="ja"]) h1{font-size:clamp(25px,6.1vw,48px);line-height:1.15;overflow-wrap:anywhere}
+.slot{overflow-wrap:anywhere;word-break:normal;text-align:center}
+html:not([lang="ja"]) .slot{font-size:clamp(19px,4.6vw,30px);line-height:1.45}
+html:lang(zh) body{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+html:lang(ko) body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+html:lang(th) body{font-family:"Noto Sans Thai",Tahoma,"Leelawadee UI",sans-serif}
+html:lang(th) .slot,html:lang(th) .intro{line-height:1.65}
+.language select{font-family:"Noto Sans JP","Noto Sans SC","Noto Sans KR","Noto Sans Thai",Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+@media(max-width:430px){.language{margin-bottom:16px}}
+
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@700;900&family=Noto+Sans+KR:wght@700;900&family=Noto+Sans+Thai:wght@700;900&display=swap" rel="stylesheet">
 </head>
 <body>
 <main>
-  <h1><span class="logo-n">N</span>ARU<span class="logo-s">S</span>ASU お題ガチャ</h1>
-  <p class="intro"><span class="intro-main">好きなお題が出るまで何度でも回せます。</span><span class="intro-sub">漫画・小説・イラスト・コスプレ・萌え語りなど、ご自由にどうぞ！</span></p>
+  <div class="language">
+    <label for="lang">LANGUAGE</label>
+    <select id="lang" aria-label="Language">
+      <option value="ja">🇯🇵 日本語</option>
+      <option value="en">🇺🇸 English</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="pt-BR">🇧🇷 Português</option>
+      <option value="zh-CN">🇨🇳 简体中文</option>
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="th">🇹🇭 ภาษาไทย</option>
+    </select>
+  </div>
+  <h1><span class="logo-n">N</span>ARU<span class="logo-s">S</span>ASU <span id="titleSuffix">お題ガチャ</span></h1>
+  <p class="intro"><span class="intro-main" id="introMain">好きなお題が出るまで何度でも回せます。</span><span class="intro-sub" id="introSub">漫画・小説・イラスト・コスプレ・萌え語りなど、ご自由にどうぞ！</span></p>
 
   <section class="machine" aria-live="polite">
     <div class="slot" id="scene">深夜</div>
@@ -75,7 +104,7 @@ button,a.share{appearance:none;border:1px solid var(--ink);border-radius:999px;p
       <a class="share" id="shareBsky" target="_blank" rel="noopener">Blueskyでシェア</a>
     </div>
   </div>
-  <p class="note">※ナルサス限定でご利用ください！</p>
+  <p class="note" id="note">※ナルサス限定でご利用ください！</p>
   <div class="credit">
     <strong>2027 NARUSASU ONLY PROJECT</strong>
 <a class="url" href="https://cyns2027.github.io/custom-your-narusasu/">
@@ -84,21 +113,441 @@ button,a.share{appearance:none;border:1px solid var(--ink);border-radius:999px;p
   </div>
 </main>
 <script>
-const scenes = ["深夜", "夜明け前", "朝焼け", "早朝", "昼下がり", "夕暮れ", "真夜中", "午前二時", "寝起き", "眠れない夜", "雨の日", "雨上がり", "土砂降り", "初雪", "雪の日", "台風", "雷", "強い風", "快晴", "曇り空", "春", "桜の季節", "夏", "真夏", "夏の終わり", "秋", "冬", "年末", "年明け", "季節の変わり目", "帰り道", "待ち合わせ", "別れ際", "出発前", "帰ってきた日", "久しぶりの再会", "旅の途中", "遠出", "寄り道", "道に迷って", "休日", "休日前夜", "仕事終わり", "忙しい朝", "暇な午後", "予定のない日", "約束の日", "記念日", "誕生日", "大晦日", "祭り", "花火", "海", "川辺", "山の中", "公園", "屋上", "駅", "ホーム", "車の中", "電車の中", "台所", "食卓", "玄関", "ベッドの上", "ソファ", "風呂上がり", "コンビニ", "スーパー", "飲み屋", "誰もいない部屋", "人混み", "静かな場所", "知らない街", "懐かしい場所", "いつもの場所", "初めての場所", "逃げ場のない場所", "ふたりだけの場所", "墓前", "食事中", "買い物中", "散歩中", "移動中", "留守番", "看病", "徹夜", "酔った夜", "二日酔いの朝", "停電", "旅行", "お泊まり", "引っ越し", "大掃除", "喧嘩のあと", "大切な日の前夜", "何でもない一日", "世界が終わる日", "最後の日"];
-const conditions = ["ふたりきり", "隣同士", "背中合わせ", "向かい合わせ", "離ればなれ", "すれ違い", "久しぶり", "いつも通り", "一緒に暮らしている", "離れて暮らしている", "喧嘩中", "仲直りしたばかり", "気まずい", "無言", "話が止まらない", "素直になれない", "言葉が足りない", "言いすぎた", "何も言えない", "言わなくてもわかる", "待っている", "待たせている", "追いかける", "追いかけられる", "探している", "見つけた", "見失った", "帰りたい", "帰したくない", "帰る場所がある", "会いたい", "会いたくない", "会えない", "会えた", "離れたい", "離れたくない", "触れたい", "触れられない", "近すぎる", "遠すぎる", "目が合う", "目を逸らす", "見つめている", "見られている", "背を向ける", "振り返る", "手を伸ばす", "手を離す", "手を繋ぐ", "肩を並べる", "片方だけ眠っている", "ふたりとも眠れない", "片方だけ酔っている", "ふたりとも酔っている", "片方だけ怒っている", "ふたりとも怒っている", "片方だけ笑っている", "ふたりとも笑っている", "泣いている", "泣けない", "疲れている", "怪我をしている", "熱がある", "腹が減っている", "寒がっている", "暑がっている", "眠そう", "機嫌が悪い", "機嫌がいい", "浮かれている", "隠し事がある", "嘘をついている", "勘違いしている", "何かを疑っている", "秘密を共有している", "約束を守っている", "約束を破った", "忘れている", "覚えている", "思い出している", "何かを決めた", "迷っている", "諦めかけている", "諦められない", "怖がっている", "安心している", "緊張している", "油断している", "嫉妬している", "心配している", "意地を張っている", "甘えている", "甘やかしている", "我慢している", "からかっている", "試している", "信じている", "信じられない", "同じことを考えている", "違うことを考えている"];
-const keywords = ["約束", "名前", "手", "指", "傷", "傷跡", "体温", "声", "匂い", "髪", "目", "背中", "肩", "唇", "心臓", "涙", "笑顔", "寝顔", "横顔", "足音", "手紙", "写真", "鍵", "指輪", "時計", "傘", "靴", "服", "マグカップ", "歯ブラシ", "枕", "毛布", "花", "本", "財布", "切符", "レシート", "メモ", "プレゼント", "忘れ物", "朝ごはん", "晩ごはん", "弁当", "コーヒー", "酒", "水", "甘いもの", "好物", "苦手なもの", "最後の一口", "雨", "雪", "月", "星", "太陽", "空", "雲", "海", "火", "風", "光", "影", "色", "音", "季節", "距離", "時間", "記憶", "夢", "過去", "未来", "秘密", "嘘", "本音", "言い訳", "勘違い", "後悔", "願い", "選択", "答え", "居場所", "帰る場所", "約束の場所", "ふるさと", "家", "道", "境界線", "半分", "お揃い", "片方", "初めて", "二度目", "最後", "永遠", "一瞬", "昔の話", "明日の話", "くだらない話", "言えなかったこと", "愛"];
+// NARUSASU Prompt Gacha — multilingual edition
+// All original prompts retained. Columns: ja, en, es, pt-BR, zh-CN, ko, th.
+// Each row must contain exactly seven strings; the order is significant.
+const LANGS = ["ja","en","es","pt-BR","zh-CN","ko","th"];
+const UI = {
+  "ja": {
+    "title": "お題ガチャ",
+    "introMain": "好きなお題が出るまで何度でも回せます。",
+    "introSub": "漫画・小説・イラスト・コスプレ・萌え語りなど、ご自由にどうぞ！",
+    "spin": "ガチャをまわす",
+    "shareX": "Xでシェア",
+    "shareBsky": "Blueskyでシェア",
+    "note": "※ナルサス限定でご利用ください！",
+    "shareTitle": "NARUSASUお題ガチャ",
+    "shareLink": "引いてみる：",
+    "langLabel": "言語"
+  },
+  "en": {
+    "title": "Prompt Gacha",
+    "introMain": "Spin as many times as you like until you find a prompt you love.",
+    "introSub": "Comics, fanfiction, illustrations, cosplay, fandom chatter and more — have fun your way!",
+    "spin": "Spin the gacha",
+    "shareX": "Share on X",
+    "shareBsky": "Share on Bluesky",
+    "note": "For NaruSasu only, please!",
+    "shareTitle": "NARUSASU PROMPT GACHA",
+    "shareLink": "Try it: ",
+    "langLabel": "Language"
+  },
+  "es": {
+    "title": "Gacha de ideas",
+    "introMain": "Gira tantas veces como quieras hasta encontrar una idea que te guste.",
+    "introSub": "Cómics, fanfics, ilustraciones, cosplay, charlas de fans y más. ¡Diviértete a tu manera!",
+    "spin": "Girar el gacha",
+    "shareX": "Compartir en X",
+    "shareBsky": "Compartir en Bluesky",
+    "note": "¡Solo para NaruSasu, por favor!",
+    "shareTitle": "NARUSASU GACHA DE IDEAS",
+    "shareLink": "Pruébalo: ",
+    "langLabel": "Idioma"
+  },
+  "pt-BR": {
+    "title": "Gacha de ideias",
+    "introMain": "Gire quantas vezes quiser até encontrar uma ideia de que goste.",
+    "introSub": "Quadrinhos, fanfics, ilustrações, cosplay, conversas de fãs e muito mais. Divirta-se do seu jeito!",
+    "spin": "Girar o gacha",
+    "shareX": "Compartilhar no X",
+    "shareBsky": "Compartilhar no Bluesky",
+    "note": "Apenas para NaruSasu, por favor!",
+    "shareTitle": "NARUSASU GACHA DE IDEIAS",
+    "shareLink": "Experimente: ",
+    "langLabel": "Idioma"
+  },
+  "zh-CN": {
+    "title": "主题扭蛋",
+    "introMain": "可以无限次抽取，直到抽到喜欢的主题。",
+    "introSub": "漫画、小说、插画、Cosplay、分享萌点等，都可以自由发挥！",
+    "spin": "转动扭蛋",
+    "shareX": "分享到 X",
+    "shareBsky": "分享到 Bluesky",
+    "note": "※仅限鸣佐使用！",
+    "shareTitle": "NARUSASU主题扭蛋",
+    "shareLink": "来抽一抽：",
+    "langLabel": "语言"
+  },
+  "ko": {
+    "title": "소재 가챠",
+    "introMain": "마음에 드는 소재가 나올 때까지 몇 번이든 돌릴 수 있어요.",
+    "introSub": "만화, 소설, 일러스트, 코스프레, 덕질 이야기 등 자유롭게 즐겨 주세요!",
+    "spin": "가챠 돌리기",
+    "shareX": "X에 공유",
+    "shareBsky": "Bluesky에 공유",
+    "note": "※나루사스 전용입니다!",
+    "shareTitle": "NARUSASU 소재 가챠",
+    "shareLink": "돌려 보기: ",
+    "langLabel": "언어"
+  },
+  "th": {
+    "title": "กาชาสุ่มโจทย์",
+    "introMain": "สุ่มได้เรื่อย ๆ จนกว่าจะเจอโจทย์ที่ถูกใจ",
+    "introSub": "ไม่ว่าจะเป็นการ์ตูน แฟนฟิก ภาพวาด คอสเพลย์ หรือพูดคุยหวีดคู่ชิป ก็สนุกกันได้ตามใจเลย!",
+    "spin": "หมุนกาชา",
+    "shareX": "แชร์บน X",
+    "shareBsky": "แชร์บน Bluesky",
+    "note": "※สำหรับนารุซาสึเท่านั้นนะ!",
+    "shareTitle": "NARUSASU กาชาสุ่มโจทย์",
+    "shareLink": "ลองสุ่มดู: ",
+    "langLabel": "ภาษา"
+  }
+};
+const PROMPTS = {
+  scenes: [
+    ["深夜","Late at night","A altas horas de la noche","Madrugada","深夜","깊은 밤","ดึกดื่น"],
+    ["夜明け前","Before dawn","Antes del amanecer","Antes do amanhecer","黎明前","동트기 전","ก่อนรุ่งสาง"],
+    ["朝焼け","Morning glow","Cielo del amanecer","Céu ao amanhecer","朝霞","아침노을","แสงอรุณ"],
+    ["早朝","Early morning","Primera hora de la mañana","Bem cedo pela manhã","清晨","이른 아침","เช้าตรู่"],
+    ["昼下がり","Early afternoon","Primera hora de la tarde","Início da tarde","午后","이른 오후","ช่วงบ่าย"],
+    ["夕暮れ","Dusk","Atardecer","Entardecer","黄昏","해질녘","ยามพลบค่ำ"],
+    ["真夜中","Midnight","Medianoche","Meia-noite","午夜","한밤중","เที่ยงคืน"],
+    ["午前二時","2 a.m.","Dos de la madrugada","Duas da madrugada","凌晨两点","새벽 두 시","ตีสอง"],
+    ["寝起き","Just waking up","Al despertar","Ao acordar","刚睡醒","막 잠에서 깨어","เพิ่งตื่นนอน"],
+    ["眠れない夜","Sleepless night","Noche de insomnio","Noite sem dormir","不眠之夜","잠 못 드는 밤","คืนที่นอนไม่หลับ"],
+    ["雨の日","Rainy day","Día lluvioso","Dia chuvoso","雨天","비 오는 날","วันที่ฝนตก"],
+    ["雨上がり","After the rain","Después de la lluvia","Depois da chuva","雨后","비가 그친 뒤","หลังฝนหยุด"],
+    ["土砂降り","Downpour","Aguacero","Chuva torrencial","倾盆大雨","폭우","ฝนตกหนัก"],
+    ["初雪","First snow","Primera nevada","Primeira neve","初雪","첫눈","หิมะแรก"],
+    ["雪の日","Snowy day","Día nevado","Dia de neve","下雪天","눈 오는 날","วันที่หิมะตก"],
+    ["台風","Typhoon","Tifón","Tufão","台风","태풍","พายุไต้ฝุ่น"],
+    ["雷","Thunder","Trueno","Trovão","雷鸣","천둥","ฟ้าร้อง"],
+    ["強い風","Strong wind","Viento fuerte","Vento forte","大风","강한 바람","ลมแรง"],
+    ["快晴","Clear skies","Cielo despejado","Céu limpo","晴空","맑은 하늘","ท้องฟ้าแจ่มใส"],
+    ["曇り空","Overcast sky","Cielo nublado","Céu nublado","阴天","흐린 하늘","ท้องฟ้าครึ้ม"],
+    ["春","Spring","Primavera","Primavera","春天","봄","ฤดูใบไม้ผลิ"],
+    ["桜の季節","Cherry blossom season","Temporada de cerezos en flor","Época das cerejeiras em flor","樱花季","벚꽃 피는 계절","ฤดูซากุระบาน"],
+    ["夏","Summer","Verano","Verão","夏天","여름","ฤดูร้อน"],
+    ["真夏","Midsummer","Pleno verano","Alto verão","盛夏","한여름","กลางฤดูร้อน"],
+    ["夏の終わり","End of summer","Fin del verano","Fim do verão","夏末","여름의 끝","ปลายฤดูร้อน"],
+    ["秋","Autumn","Otoño","Outono","秋天","가을","ฤดูใบไม้ร่วง"],
+    ["冬","Winter","Invierno","Inverno","冬天","겨울","ฤดูหนาว"],
+    ["年末","End of the year","Fin de año","Fim de ano","年末","연말","ปลายปี"],
+    ["年明け","Start of the year","Comienzo del año","Início do ano","新年伊始","새해","ต้นปี"],
+    ["季節の変わり目","Change of seasons","Cambio de estación","Mudança de estação","换季","계절이 바뀔 무렵","ช่วงเปลี่ยนฤดู"],
+    ["帰り道","On the way home","De camino a casa","A caminho de casa","回家路上","돌아가는 길","ระหว่างทางกลับบ้าน"],
+    ["待ち合わせ","Meeting up","Punto de encuentro","Encontro marcado","碰面","약속 장소에서 만나기","นัดพบกัน"],
+    ["別れ際","Saying goodbye","Al despedirse","Na despedida","分别之际","헤어질 때","ตอนบอกลา"],
+    ["出発前","Before departure","Antes de partir","Antes de partir","出发前","출발 전","ก่อนออกเดินทาง"],
+    ["帰ってきた日","The day of return","El día del regreso","O dia da volta","归来的那天","돌아온 날","วันที่กลับมา"],
+    ["久しぶりの再会","Reunion after a long time","Reencuentro tras mucho tiempo","Reencontro após muito tempo","久别重逢","오랜만의 재회","พบกันอีกครั้งหลังจากห่างหายไปนาน"],
+    ["旅の途中","During a journey","En pleno viaje","Durante uma viagem","旅途中","여행 도중","ระหว่างการเดินทาง"],
+    ["遠出","A trip far away","Excursión lejos de casa","Passeio para longe","出远门","먼 곳으로 나들이","เดินทางไกล"],
+    ["寄り道","Taking a detour","Un desvío","Um desvio no caminho","顺路绕个弯","돌아가는 길에 들른 곳","แวะระหว่างทาง"],
+    ["道に迷って","Getting lost","Perderse por el camino","Perder-se no caminho","迷路","길을 잃고","หลงทาง"],
+    ["休日","Day off","Día libre","Dia de folga","休息日","쉬는 날","วันหยุด"],
+    ["休日前夜","Night before a day off","Víspera de un día libre","Véspera de um dia de folga","休息日前夜","쉬는 날 전날 밤","คืนก่อนวันหยุด"],
+    ["仕事終わり","After work","Después del trabajo","Depois do trabalho","下班后","일을 마친 뒤","หลังเลิกงาน"],
+    ["忙しい朝","Busy morning","Mañana ajetreada","Manhã agitada","忙碌的早晨","바쁜 아침","เช้าที่วุ่นวาย"],
+    ["暇な午後","A lazy afternoon","Tarde tranquila","Tarde sem nada para fazer","悠闲的午后","한가한 오후","บ่ายที่ว่าง"],
+    ["予定のない日","A day with no plans","Día sin planes","Dia sem planos","没有安排的一天","일정 없는 날","วันที่ไม่มีแผนอะไร"],
+    ["約束の日","The promised day","El día acordado","O dia combinado","约定之日","약속한 날","วันที่นัดหมายไว้"],
+    ["記念日","Anniversary","Aniversario","Data comemorativa","纪念日","기념일","วันครบรอบ"],
+    ["誕生日","Birthday","Cumpleaños","Aniversário","生日","생일","วันเกิด"],
+    ["大晦日","New Year's Eve","Nochevieja","Véspera de Ano-Novo","跨年夜","섣달그믐날","วันสิ้นปี"],
+    ["祭り","Festival","Festival","Festival","祭典","축제","งานเทศกาล"],
+    ["花火","Fireworks","Fuegos artificiales","Fogos de artifício","烟花","불꽃놀이","ดอกไม้ไฟ"],
+    ["海","By the sea","Junto al mar","À beira-mar","海边","바다","ริมทะเล"],
+    ["川辺","Riverside","Orilla del río","À beira do rio","河边","강가","ริมแม่น้ำ"],
+    ["山の中","In the mountains","En la montaña","Nas montanhas","山间","산속","ในภูเขา"],
+    ["公園","Park","Parque","Parque","公园","공원","สวนสาธารณะ"],
+    ["屋上","Rooftop","Azotea","Terraço","天台","옥상","ดาดฟ้า"],
+    ["駅","Train station","Estación de tren","Estação de trem","车站","역","สถานีรถไฟ"],
+    ["ホーム","Train platform","Andén","Plataforma da estação","站台","승강장","ชานชาลา"],
+    ["車の中","In a car","Dentro de un coche","Dentro do carro","车里","차 안","ในรถยนต์"],
+    ["電車の中","On a train","Dentro de un tren","Dentro do trem","电车里","전철 안","บนรถไฟ"],
+    ["台所","Kitchen","Cocina","Cozinha","厨房","부엌","ห้องครัว"],
+    ["食卓","Dining table","Mesa de comedor","Mesa de jantar","餐桌","식탁","โต๊ะอาหาร"],
+    ["玄関","Entryway","Entrada de casa","Entrada de casa","玄关","현관","โถงทางเข้าบ้าน"],
+    ["ベッドの上","On the bed","Sobre la cama","Em cima da cama","床上","침대 위","บนเตียง"],
+    ["ソファ","Sofa","Sofá","Sofá","沙发","소파","โซฟา"],
+    ["風呂上がり","After a bath","Después del baño","Depois do banho","洗完澡后","목욕하고 나서","หลังอาบน้ำ"],
+    ["コンビニ","Convenience store","Tienda de conveniencia","Loja de conveniência","便利店","편의점","ร้านสะดวกซื้อ"],
+    ["スーパー","Supermarket","Supermercado","Supermercado","超市","슈퍼마켓","ซูเปอร์มาร์เก็ต"],
+    ["飲み屋","Bar","Bar","Bar","酒馆","술집","ร้านเหล้า"],
+    ["誰もいない部屋","An empty room","Habitación vacía","Quarto vazio","空无一人的房间","아무도 없는 방","ห้องที่ไม่มีใครอยู่"],
+    ["人混み","Crowd","Multitud","Multidão","人群中","인파 속","ท่ามกลางฝูงชน"],
+    ["静かな場所","A quiet place","Un lugar tranquilo","Um lugar tranquilo","安静的地方","조용한 곳","สถานที่เงียบสงบ"],
+    ["知らない街","An unfamiliar town","Ciudad desconocida","Cidade desconhecida","陌生的城市","낯선 도시","เมืองที่ไม่คุ้นเคย"],
+    ["懐かしい場所","A nostalgic place","Lugar lleno de recuerdos","Lugar cheio de lembranças","令人怀念的地方","그리운 장소","สถานที่ชวนคิดถึง"],
+    ["いつもの場所","The usual place","El lugar de siempre","O lugar de sempre","老地方","늘 가던 곳","สถานที่เดิมที่คุ้นเคย"],
+    ["初めての場所","A place new to them","Un lugar nuevo para ambos","Um lugar novo para os dois","第一次去的地方","처음 가는 곳","สถานที่ที่เพิ่งเคยมา"],
+    ["逃げ場のない場所","A place with no way out","Un lugar sin salida","Um lugar sem saída","无处可逃的地方","도망칠 곳 없는 장소","สถานที่ที่ไม่มีทางหนี"],
+    ["ふたりだけの場所","A place just for two","Un lugar solo para los dos","Um lugar só dos dois","只属于两人的地方","둘만의 장소","สถานที่ของคนสองคน"],
+    ["墓前","At a grave","Ante una tumba","Diante de um túmulo","墓前","무덤 앞","หน้าหลุมศพ"],
+    ["食事中","During a meal","Durante una comida","Durante uma refeição","吃饭时","식사 중","ระหว่างกินข้าว"],
+    ["買い物中","While shopping","De compras","Fazendo compras","购物时","쇼핑 중","ระหว่างซื้อของ"],
+    ["散歩中","On a walk","De paseo","Durante um passeio","散步时","산책 중","ระหว่างเดินเล่น"],
+    ["移動中","In transit","En camino","Em deslocamento","途中","이동 중","ระหว่างเดินทาง"],
+    ["留守番","Staying home while others are out","Quedarse cuidando la casa","Ficar tomando conta da casa","独自看家","집을 지키는 중","อยู่เฝ้าบ้าน"],
+    ["看病","Caring for someone sick","Cuidar de alguien enfermo","Cuidar de alguém doente","照顾病人","간병","ดูแลคนป่วย"],
+    ["徹夜","All-nighter","Pasar la noche en vela","Virar a noite","通宵","밤샘","โต้รุ่ง"],
+    ["酔った夜","A drunken night","Noche de borrachera","Noite de bebedeira","醉酒的夜晚","술에 취한 밤","คืนที่เมา"],
+    ["二日酔いの朝","A hungover morning","Mañana de resaca","Manhã de ressaca","宿醉的早晨","숙취에 시달리는 아침","เช้าที่เมาค้าง"],
+    ["停電","Power outage","Apagón","Queda de energia","停电","정전","ไฟดับ"],
+    ["旅行","Vacation trip","Viaje","Viagem","旅行","여행","ไปเที่ยว"],
+    ["お泊まり","Staying overnight","Pasar la noche juntos","Passar a noite fora","留宿","하룻밤 묵기","ค้างคืน"],
+    ["引っ越し","Moving house","Mudanza","Mudança de casa","搬家","이사","ย้ายบ้าน"],
+    ["大掃除","Big clean-up","Limpieza a fondo","Faxina geral","大扫除","대청소","ทำความสะอาดครั้งใหญ่"],
+    ["喧嘩のあと","After a fight","Después de una pelea","Depois de uma briga","吵架之后","싸운 뒤","หลังทะเลาะกัน"],
+    ["大切な日の前夜","Eve of an important day","Víspera de un día importante","Véspera de um dia importante","重要日子的前夜","중요한 날 전날 밤","คืนก่อนวันสำคัญ"],
+    ["何でもない一日","An ordinary day","Un día cualquiera","Um dia qualquer","平凡的一天","별일 없는 하루","วันธรรมดาวันหนึ่ง"],
+    ["世界が終わる日","The day the world ends","El día que se acaba el mundo","O dia em que o mundo acaba","世界终结之日","세상이 끝나는 날","วันที่โลกสิ้นสุด"],
+    ["最後の日","The last day","El último día","O último dia","最后一天","마지막 날","วันสุดท้าย"]
+  ],
+  conditions: [
+    ["ふたりきり","Just the two of them","A solas los dos","Só os dois","两人独处","단둘이","อยู่กันสองคน"],
+    ["隣同士","Next to each other","Uno al lado del otro","Um ao lado do outro","挨在一起","나란히","อยู่ข้างกัน"],
+    ["背中合わせ","Back to back","Espalda contra espalda","Costas com costas","背靠背","등을 맞대고","หันหลังชนกัน"],
+    ["向かい合わせ","Face to face","Cara a cara","Cara a cara","面对面","마주 보고","หันหน้าเข้าหากัน"],
+    ["離ればなれ","Separated","Separados","Separados","分隔两地","떨어져 지내는","ต้องอยู่ห่างกัน"],
+    ["すれ違い","Missing each other","Cruzar caminos sin encontrarse","Desencontros","擦肩而过","엇갈림","คลาดกัน"],
+    ["久しぶり","It's been a while","Cuánto tiempo","Faz tempo","好久不见","오랜만에","ไม่ได้เจอกันนาน"],
+    ["いつも通り","As usual","Como siempre","Como sempre","一如往常","평소처럼","เหมือนเช่นเคย"],
+    ["一緒に暮らしている","Living together","Vivir juntos","Morando juntos","同居","함께 살고 있는","อาศัยอยู่ด้วยกัน"],
+    ["離れて暮らしている","Living apart","Vivir separados","Morando longe um do outro","分开生活","따로 살고 있는","แยกกันอยู่"],
+    ["喧嘩中","In the middle of a fight","En plena pelea","No meio de uma briga","正在吵架","싸우는 중","กำลังทะเลาะกัน"],
+    ["仲直りしたばかり","Just made up","Recién reconciliados","Acabaram de fazer as pazes","刚刚和好","막 화해한","เพิ่งคืนดีกัน"],
+    ["気まずい","Awkward","Incómodos","Clima constrangedor","尴尬","어색한","กระอักกระอ่วน"],
+    ["無言","Silence","En silencio","Em silêncio","沉默","말없이","เงียบกริบ"],
+    ["話が止まらない","Can't stop talking","No parar de hablar","Não param de conversar","说个不停","말이 끊이지 않는","คุยกันไม่หยุด"],
+    ["素直になれない","Can't be honest about feelings","No poder expresar lo que sienten","Não conseguem admitir o que sentem","无法坦率","솔직해지지 못하는","ไม่กล้าเผยความรู้สึก"],
+    ["言葉が足りない","Not enough words","Faltan palabras","Faltam palavras","言语不足","말이 부족한","พูดออกมาไม่หมด"],
+    ["言いすぎた","Said too much","Decir demasiado","Falaram demais","话说过头了","말이 지나쳤다","พูดมากเกินไป"],
+    ["何も言えない","Unable to say anything","No poder decir nada","Sem conseguir dizer nada","什么也说不出来","아무 말도 못하는","พูดอะไรไม่ออก"],
+    ["言わなくてもわかる","Understanding without words","Entenderse sin palabras","Entender-se sem palavras","不言而喻","말하지 않아도 아는","เข้าใจกันโดยไม่ต้องพูด"],
+    ["待っている","Waiting","Esperar","À espera","正在等待","기다리는","กำลังรอ"],
+    ["待たせている","Keeping someone waiting","Hacer esperar al otro","Deixando o outro esperando","让对方久等","기다리게 하는","ปล่อยให้อีกคนรอ"],
+    ["追いかける","Chasing after","Ir tras el otro","Correndo atrás do outro","追赶","쫓아가는","วิ่งไล่ตาม"],
+    ["追いかけられる","Being chased","Ser perseguido","Sendo perseguido","被追赶","쫓기는","ถูกไล่ตาม"],
+    ["探している","Searching","Buscar","Procurando","正在寻找","찾고 있는","กำลังตามหา"],
+    ["見つけた","Found","Encontrar","Encontrou","找到了","찾았다","หาเจอแล้ว"],
+    ["見失った","Lost sight of","Perder de vista","Perdeu de vista","跟丢了","놓쳤다","คลาดสายตา"],
+    ["帰りたい","Wanting to go home","Querer volver a casa","Quer voltar para casa","想回家","돌아가고 싶은","อยากกลับบ้าน"],
+    ["帰したくない","Not wanting the other to leave","No querer que el otro se vaya","Não quer deixar o outro ir embora","不想让对方回去","돌려보내기 싫은","ไม่อยากให้อีกคนกลับไป"],
+    ["帰る場所がある","Having a place to return to","Tener un lugar al que volver","Ter para onde voltar","有归处","돌아갈 곳이 있는","มีที่ให้กลับไป"],
+    ["会いたい","Wanting to see each other","Querer verse","Querer se ver","想见面","보고 싶은","อยากเจอ"],
+    ["会いたくない","Not wanting to meet","No querer verse","Não querer se ver","不想见面","보고 싶지 않은","ไม่อยากเจอ"],
+    ["会えない","Unable to meet","No poder verse","Não poder se ver","无法相见","만날 수 없는","เจอกันไม่ได้"],
+    ["会えた","Finally met","Por fin verse","Finalmente se encontraram","终于见面了","드디어 만났다","ได้เจอกันแล้ว"],
+    ["離れたい","Wanting to leave","Querer alejarse","Querer se afastar","想离开","떠나고 싶은","อยากจากไป"],
+    ["離れたくない","Not wanting to part","No querer separarse","Não querer se separar","不想分开","떨어지기 싫은","ไม่อยากแยกจากกัน"],
+    ["触れたい","Wanting to touch","Querer tocar al otro","Querer tocar o outro","想触碰","닿고 싶은","อยากสัมผัส"],
+    ["触れられない","Unable to touch","No poder tocar al otro","Não poder tocar o outro","无法触碰","닿을 수 없는","สัมผัสไม่ได้"],
+    ["近すぎる","Too close","Demasiado cerca","Perto demais","太近","너무 가까운","ใกล้เกินไป"],
+    ["遠すぎる","Too far","Demasiado lejos","Longe demais","太远","너무 먼","ไกลเกินไป"],
+    ["目が合う","Eyes meet","Cruzar miradas","Trocam olhares","四目相对","눈이 마주치는","สบตากัน"],
+    ["目を逸らす","Looking away","Apartar la mirada","Desviar o olhar","移开视线","시선을 피하는","หลบสายตา"],
+    ["見つめている","Gazing","Mirar fijamente","Olhando fixamente","凝视","바라보고 있는","จ้องมอง"],
+    ["見られている","Being watched","Sentirse observado","Sendo observado","被注视着","시선을 받고 있는","ถูกจ้องมอง"],
+    ["背を向ける","Turning one's back","Dar la espalda","Virar as costas","转过身去","등을 돌리는","หันหลังให้"],
+    ["振り返る","Looking back","Volver la vista","Olhar para trás","回头","뒤돌아보는","หันกลับมามอง"],
+    ["手を伸ばす","Reaching out","Tender la mano","Estender a mão","伸出手","손을 뻗는","เอื้อมมือ"],
+    ["手を離す","Letting go of a hand","Soltar la mano","Soltar a mão","松开手","손을 놓는","ปล่อยมือ"],
+    ["手を繋ぐ","Holding hands","Tomarse de la mano","De mãos dadas","牵手","손을 잡는","จับมือกัน"],
+    ["肩を並べる","Shoulder to shoulder","Hombro con hombro","Ombro a ombro","并肩","어깨를 나란히","เคียงบ่าเคียงไหล่"],
+    ["片方だけ眠っている","Only one is asleep","Solo uno duerme","Só um está dormindo","只有一人睡着","한 사람만 잠든","หลับอยู่แค่คนเดียว"],
+    ["ふたりとも眠れない","Neither can sleep","Ninguno puede dormir","Nenhum dos dois consegue dormir","两人都睡不着","둘 다 잠들지 못하는","นอนไม่หลับทั้งคู่"],
+    ["片方だけ酔っている","Only one is drunk","Solo uno está borracho","Só um está bêbado","只有一人喝醉","한 사람만 취한","เมาอยู่แค่คนเดียว"],
+    ["ふたりとも酔っている","Both are drunk","Los dos están borrachos","Os dois estão bêbados","两人都喝醉了","둘 다 취한","เมาทั้งคู่"],
+    ["片方だけ怒っている","Only one is angry","Solo uno está enfadado","Só um está bravo","只有一人生气","한 사람만 화난","โกรธอยู่แค่คนเดียว"],
+    ["ふたりとも怒っている","Both are angry","Los dos están enfadados","Os dois estão bravos","两人都生气","둘 다 화난","โกรธทั้งคู่"],
+    ["片方だけ笑っている","Only one is laughing","Solo uno se ríe","Só um está rindo","只有一人在笑","한 사람만 웃고 있는","หัวเราะอยู่แค่คนเดียว"],
+    ["ふたりとも笑っている","Both are laughing","Los dos se ríen","Os dois estão rindo","两人都在笑","둘 다 웃고 있는","หัวเราะทั้งคู่"],
+    ["泣いている","Crying","Llorando","Chorando","正在哭泣","울고 있는","กำลังร้องไห้"],
+    ["泣けない","Unable to cry","No poder llorar","Não conseguir chorar","哭不出来","울지 못하는","ร้องไห้ไม่ออก"],
+    ["疲れている","Tired","Cansancio","Cansaço","疲惫","지쳐 있는","เหนื่อยล้า"],
+    ["怪我をしている","Injured","Herido","Machucado","受伤了","다친","ได้รับบาดเจ็บ"],
+    ["熱がある","Having a fever","Tener fiebre","Com febre","发烧","열이 나는","มีไข้"],
+    ["腹が減っている","Hungry","Tener hambre","Com fome","饿了","배고픈","หิว"],
+    ["寒がっている","Feeling cold","Tener frío","Sentindo frio","觉得冷","추워하는","รู้สึกหนาว"],
+    ["暑がっている","Feeling hot","Tener calor","Sentindo calor","觉得热","더워하는","รู้สึกร้อน"],
+    ["眠そう","Sleepy","Con sueño","Com sono","困倦","졸려 보이는","ดูง่วงนอน"],
+    ["機嫌が悪い","In a bad mood","De mal humor","De mau humor","心情不好","기분이 나쁜","อารมณ์ไม่ดี"],
+    ["機嫌がいい","In a good mood","De buen humor","De bom humor","心情很好","기분이 좋은","อารมณ์ดี"],
+    ["浮かれている","Giddy with excitement","Entusiasmado","Empolgado","兴高采烈","들떠 있는","ดีใจจนออกนอกหน้า"],
+    ["隠し事がある","Hiding something","Ocultar algo","Escondendo algo","有所隐瞒","숨기는 일이 있는","มีเรื่องปิดบัง"],
+    ["嘘をついている","Lying","Mentir","Mentindo","正在说谎","거짓말을 하는","กำลังโกหก"],
+    ["勘違いしている","Misunderstanding","Malinterpretar algo","Entendendo algo errado","误会了","착각하고 있는","กำลังเข้าใจผิด"],
+    ["何かを疑っている","Suspecting something","Sospechar algo","Suspeitando de algo","有所怀疑","무언가를 의심하는","กำลังสงสัยบางอย่าง"],
+    ["秘密を共有している","Sharing a secret","Compartir un secreto","Compartilhando um segredo","共享秘密","비밀을 공유하는","มีความลับร่วมกัน"],
+    ["約束を守っている","Keeping a promise","Cumplir una promesa","Cumprindo uma promessa","遵守约定","약속을 지키는","รักษาสัญญา"],
+    ["約束を破った","Broke a promise","Romper una promesa","Quebrou uma promessa","违背了约定","약속을 어겼다","ผิดสัญญา"],
+    ["忘れている","Forgetting","Haber olvidado","Esqueceu","忘记了","잊고 있는","ลืมไปแล้ว"],
+    ["覚えている","Remembering","Acordarse","Ainda se lembra","还记得","기억하고 있는","ยังจำได้"],
+    ["思い出している","Recalling","Recordar el pasado","Relembrando","正在回想","떠올리고 있는","กำลังนึกถึง"],
+    ["何かを決めた","Made a decision","Tomar una decisión","Tomou uma decisão","下定决心","무언가를 결정한","ตัดสินใจอะไรบางอย่างแล้ว"],
+    ["迷っている","Feeling unsure","Tener dudas","Em dúvida","犹豫不决","망설이고 있는","ลังเล"],
+    ["諦めかけている","Almost giving up","Estar a punto de rendirse","Quase desistindo","快要放弃","포기하려는","เกือบจะยอมแพ้"],
+    ["諦められない","Unable to give up","No poder rendirse","Não conseguir desistir","无法放弃","포기할 수 없는","ยอมแพ้ไม่ได้"],
+    ["怖がっている","Afraid","Tener miedo","Com medo","害怕","두려워하는","กำลังกลัว"],
+    ["安心している","Feeling relieved","Sentir alivio","Sentindo alívio","安心","안도하는","รู้สึกโล่งใจ"],
+    ["緊張している","Nervous","Tener nervios","Com nervosismo","紧张","긴장하고 있는","กำลังประหม่า"],
+    ["油断している","Letting one's guard down","Bajar la guardia","Baixando a guarda","放松警惕","방심하고 있는","ไม่ทันระวังตัว"],
+    ["嫉妬している","Jealous","Sentir celos","Com ciúmes","嫉妒","질투하는","กำลังหึง"],
+    ["心配している","Worried","Sentir preocupación","Sentindo preocupação","担心","걱정하고 있는","กำลังกังวล"],
+    ["意地を張っている","Being stubborn","Empeñarse por orgullo","Fazendo birra","逞强","고집을 부리는","กำลังดื้อรั้น"],
+    ["甘えている","Seeking affection","Buscar mimos","Pedindo carinho","撒娇","어리광을 부리는","กำลังอ้อน"],
+    ["甘やかしている","Pampering the other","Mimar al otro","Mimando o outro","宠着对方","응석을 받아주는","ตามใจอีกคน"],
+    ["我慢している","Holding back","Contenerse","Se contendo","忍耐","참고 있는","กำลังอดทน"],
+    ["からかっている","Teasing","Bromear con el otro","Provocando o outro","逗弄","놀리는","กำลังแกล้ง"],
+    ["試している","Testing the other","Poner al otro a prueba","Colocando o outro à prova","试探对方","상대를 시험하는","กำลังลองใจ"],
+    ["信じている","Trusting","Confiar","Confiando","相信","믿고 있는","เชื่อใจ"],
+    ["信じられない","Unable to believe","No poder creer","Não conseguir acreditar","难以置信","믿을 수 없는","ไม่อยากเชื่อ"],
+    ["同じことを考えている","Thinking the same thing","Pensar lo mismo","Pensando na mesma coisa","想着同一件事","같은 생각을 하는","กำลังคิดเรื่องเดียวกัน"],
+    ["違うことを考えている","Thinking different things","Pensar cosas distintas","Pensando em coisas diferentes","想着不同的事","다른 생각을 하는","กำลังคิดคนละเรื่อง"]
+  ],
+  keywords: [
+    ["約束","Promise","Promesa","Promessa","约定","약속","คำสัญญา"],
+    ["名前","Name","Nombre","Nome","名字","이름","ชื่อ"],
+    ["手","Hand","Mano","Mão","手","손","มือ"],
+    ["指","Finger","Dedo","Dedo","手指","손가락","นิ้ว"],
+    ["傷","Wound","Herida","Ferida","伤口","상처","บาดแผล"],
+    ["傷跡","Scar","Cicatriz","Cicatriz","伤疤","흉터","รอยแผลเป็น"],
+    ["体温","Body warmth","Calor corporal","Calor do corpo","体温","체온","ไออุ่นจากร่างกาย"],
+    ["声","Voice","Voz","Voz","声音","목소리","เสียงพูด"],
+    ["匂い","Scent","Olor","Cheiro","气味","냄새","กลิ่น"],
+    ["髪","Hair","Cabello","Cabelo","头发","머리카락","เส้นผม"],
+    ["目","Eyes","Ojos","Olhos","眼睛","눈","ดวงตา"],
+    ["背中","Back","Espalda","Costas","背","등","แผ่นหลัง"],
+    ["肩","Shoulder","Hombro","Ombro","肩膀","어깨","ไหล่"],
+    ["唇","Lips","Labios","Lábios","嘴唇","입술","ริมฝีปาก"],
+    ["心臓","Heart","Corazón","Coração","心脏","심장","หัวใจ"],
+    ["涙","Tears","Lágrimas","Lágrimas","眼泪","눈물","น้ำตา"],
+    ["笑顔","Smile","Sonrisa","Sorriso","笑容","웃는 얼굴","รอยยิ้ม"],
+    ["寝顔","Sleeping face","Rostro dormido","Rosto adormecido","睡颜","잠든 얼굴","ใบหน้ายามหลับ"],
+    ["横顔","Profile","Perfil","Perfil","侧脸","옆모습","ใบหน้าด้านข้าง"],
+    ["足音","Footsteps","Pasos","Passos","脚步声","발소리","เสียงฝีเท้า"],
+    ["手紙","Letter","Carta","Carta","信","편지","จดหมาย"],
+    ["写真","Photograph","Fotografía","Fotografia","照片","사진","รูปถ่าย"],
+    ["鍵","Key","Llave","Chave","钥匙","열쇠","กุญแจ"],
+    ["指輪","Ring","Anillo","Anel","戒指","반지","แหวน"],
+    ["時計","Clock or watch","Reloj","Relógio","时钟","시계","นาฬิกา"],
+    ["傘","Umbrella","Paraguas","Guarda-chuva","雨伞","우산","ร่ม"],
+    ["靴","Shoes","Zapatos","Sapatos","鞋子","신발","รองเท้า"],
+    ["服","Clothes","Ropa","Roupas","衣服","옷","เสื้อผ้า"],
+    ["マグカップ","Mug","Taza","Caneca","马克杯","머그컵","แก้วมัค"],
+    ["歯ブラシ","Toothbrush","Cepillo de dientes","Escova de dentes","牙刷","칫솔","แปรงสีฟัน"],
+    ["枕","Pillow","Almohada","Travesseiro","枕头","베개","หมอน"],
+    ["毛布","Blanket","Manta","Cobertor","毛毯","담요","ผ้าห่ม"],
+    ["花","Flower","Flor","Flor","花","꽃","ดอกไม้"],
+    ["本","Book","Libro","Livro","书","책","หนังสือ"],
+    ["財布","Wallet","Cartera","Carteira","钱包","지갑","กระเป๋าสตางค์"],
+    ["切符","Ticket","Billete de transporte","Bilhete de viagem","车票","표","ตั๋วเดินทาง"],
+    ["レシート","Receipt","Recibo","Recibo","小票","영수증","ใบเสร็จ"],
+    ["メモ","Note","Nota","Bilhete","便条","메모","โน้ต"],
+    ["プレゼント","Gift","Regalo","Presente","礼物","선물","ของขวัญ"],
+    ["忘れ物","Something left behind","Algo olvidado","Algo deixado para trás","遗忘的物品","두고 온 물건","ของที่ลืมไว้"],
+    ["朝ごはん","Breakfast","Desayuno","Café da manhã","早餐","아침밥","อาหารเช้า"],
+    ["晩ごはん","Dinner","Cena","Jantar","晚餐","저녁밥","อาหารเย็น"],
+    ["弁当","Packed lunch","Comida en una fiambrera","Marmita","便当","도시락","ข้าวกล่อง"],
+    ["コーヒー","Coffee","Café","Café","咖啡","커피","กาแฟ"],
+    ["酒","Alcohol","Bebida alcohólica","Bebida alcoólica","酒","술","เครื่องดื่มแอลกอฮอล์"],
+    ["水","Water","Agua","Água","水","물","น้ำ"],
+    ["甘いもの","Sweets","Dulces","Doces","甜食","단것","ของหวาน"],
+    ["好物","Favorite food","Comida favorita","Comida favorita","最爱吃的东西","좋아하는 음식","อาหารจานโปรด"],
+    ["苦手なもの","Something hard to deal with","Algo que se le da mal","Algo com que tem dificuldade","不擅长的东西","어려워하는 것","สิ่งที่ไม่ถนัด"],
+    ["最後の一口","Last bite","Último bocado","Última mordida","最后一口","마지막 한 입","คำสุดท้าย"],
+    ["雨","Rain","Lluvia","Chuva","雨","비","ฝน"],
+    ["雪","Snow","Nieve","Neve","雪","눈","หิมะ"],
+    ["月","Moon","Luna","Lua","月亮","달","พระจันทร์"],
+    ["星","Star","Estrella","Estrela","星星","별","ดวงดาว"],
+    ["太陽","Sun","Sol","Sol","太阳","태양","พระอาทิตย์"],
+    ["空","Sky","Cielo","Céu","天空","하늘","ท้องฟ้า"],
+    ["雲","Cloud","Nube","Nuvem","云","구름","เมฆ"],
+    ["海","Sea","Mar","Mar","海","바다","ทะเล"],
+    ["火","Fire","Fuego","Fogo","火","불","ไฟ"],
+    ["風","Wind","Viento","Vento","风","바람","ลม"],
+    ["光","Light","Luz","Luz","光","빛","แสง"],
+    ["影","Shadow","Sombra","Sombra","影子","그림자","เงา"],
+    ["色","Color","Color","Cor","颜色","색","สี"],
+    ["音","Sound","Sonido","Som","声音","소리","เสียง"],
+    ["季節","Season","Estación del año","Estação do ano","季节","계절","ฤดูกาล"],
+    ["距離","Distance","Distancia","Distância","距离","거리","ระยะห่าง"],
+    ["時間","Time","Tiempo","Tempo","时间","시간","เวลา"],
+    ["記憶","Memory","Recuerdo","Memória","记忆","기억","ความทรงจำ"],
+    ["夢","Dream","Sueño","Sonho","梦","꿈","ความฝัน"],
+    ["過去","Past","Pasado","Passado","过去","과거","อดีต"],
+    ["未来","Future","Futuro","Futuro","未来","미래","อนาคต"],
+    ["秘密","Secret","Secreto","Segredo","秘密","비밀","ความลับ"],
+    ["嘘","Lie","Mentira","Mentira","谎言","거짓말","คำโกหก"],
+    ["本音","True feelings","Sentimientos sinceros","Sentimentos verdadeiros","心里话","속마음","ความรู้สึกที่แท้จริง"],
+    ["言い訳","Excuse","Excusa","Desculpa","借口","변명","ข้อแก้ตัว"],
+    ["勘違い","Misunderstanding","Malentendido","Mal-entendido","误会","착각","ความเข้าใจผิด"],
+    ["後悔","Regret","Arrepentimiento","Arrependimento","后悔","후회","ความเสียใจ"],
+    ["願い","Wish","Deseo","Desejo","愿望","소원","ความปรารถนา"],
+    ["選択","Choice","Elección","Escolha","选择","선택","ทางเลือก"],
+    ["答え","Answer","Respuesta","Resposta","答案","답","คำตอบ"],
+    ["居場所","A place to belong","Un lugar al que pertenecer","Um lugar onde se sente em casa","归属之处","있을 곳","ที่ที่รู้สึกเป็นส่วนหนึ่ง"],
+    ["帰る場所","A place to return to","Un lugar al que volver","Um lugar para onde voltar","归处","돌아갈 곳","ที่ให้กลับไป"],
+    ["約束の場所","Promised meeting place","Lugar acordado","Lugar combinado","约定之地","약속의 장소","สถานที่ที่สัญญาไว้"],
+    ["ふるさと","Hometown","Tierra natal","Terra natal","故乡","고향","บ้านเกิด"],
+    ["家","Home","Casa","Casa","家","집","บ้าน"],
+    ["道","Road","Camino","Caminho","道路","길","เส้นทาง"],
+    ["境界線","Boundary","Límite","Limite","界线","경계선","เส้นแบ่ง"],
+    ["半分","Half","Mitad","Metade","一半","절반","ครึ่งหนึ่ง"],
+    ["お揃い","Matching items","Cosas a juego","Coisas combinando","同款物品","커플 아이템","ของคู่กัน"],
+    ["片方","One of a pair","Uno de un par","Um de um par","其中一方","한쪽","ข้างหนึ่ง"],
+    ["初めて","First time","Primera vez","Primeira vez","第一次","처음","ครั้งแรก"],
+    ["二度目","Second time","Segunda vez","Segunda vez","第二次","두 번째","ครั้งที่สอง"],
+    ["最後","The end","El final","O fim","最后","마지막","จุดจบ"],
+    ["永遠","Forever","Eternidad","Eternidade","永远","영원","ตลอดกาล"],
+    ["一瞬","An instant","Un instante","Um instante","一瞬","한순간","ชั่วพริบตา"],
+    ["昔の話","Stories from the past","Historias de antaño","Histórias de antigamente","往事","옛날 이야기","เรื่องราวในอดีต"],
+    ["明日の話","Talking about tomorrow","Hablar del mañana","Falar sobre amanhã","关于明天的话题","내일 이야기","เรื่องของวันพรุ่งนี้"],
+    ["くだらない話","Silly conversation","Charla sin importancia","Conversa boba","无聊的话题","시시한 이야기","เรื่องไร้สาระ"],
+    ["言えなかったこと","Things left unsaid","Lo que no se pudo decir","O que não conseguiu dizer","没能说出口的话","하지 못한 말","สิ่งที่ไม่ได้พูดออกไป"],
+    ["愛","Love","Amor","Amor","爱","사랑","ความรัก"]
+  ]
+};
 const $ = id => document.getElementById(id);
-const pick = a => a[Math.floor(Math.random()*a.length)];
+const SLOT_IDS = ["scene", "condition", "keyword"];
+const GROUPS = ["scenes", "conditions", "keywords"];
+const STORAGE_KEY = "cyns-prompt-gacha-language-v1";
+const selection = [0, 0, 0]; // Initial prompt: 深夜 × ふたりきり × 約束
+let lang = "ja";
+
+function supportedLanguage(value){
+  const code = String(value || "").toLowerCase();
+  if (code.startsWith("zh")) return "zh-CN";
+  if (code.startsWith("pt")) return "pt-BR";
+  const base = code.split("-")[0];
+  return LANGS.includes(base) ? base : null;
+}
+
+function initialLanguage(){
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (LANGS.includes(saved)) return saved;
+  } catch (_) { /* Private browsing may block storage. */ }
+  for (const candidate of (navigator.languages || [navigator.language])){
+    const supported = supportedLanguage(candidate);
+    if (supported) return supported;
+  }
+  return "en";
+}
 
 function currentText(){
+  const t = UI[lang];
   const pageUrl = window.location.origin + window.location.pathname;
-  return `━━━ ∙ʚ NARUSASUお題ガチャɞ∙ ━━━
+  const tags = lang === "ja" ? "#ナルサスお題ガチャ #ナルサス" : "#ナルサスお題ガチャ #ナルサス #NaruSasu";
+  return `━━━ ∙ʚ ${t.shareTitle}ɞ∙ ━━━
 
 『 ${$("scene").textContent} × ${$("condition").textContent} × ${$("keyword").textContent} 』
 
-#ナルサスお題ガチャ #ナルサス
+${tags}
 
-引いてみる：${pageUrl}
+${t.shareLink}${pageUrl}
 
 ━━━━━━━ ∙ʚ🍥🍅ɞ∙ ━━━━━━━`;
 }
@@ -107,14 +556,48 @@ function updateShare(){
   $("shareX").href = "https://twitter.com/intent/tweet?text="+encodeURIComponent(text);
   $("shareBsky").href = "https://bsky.app/intent/compose?text="+encodeURIComponent(text);
 }
-function spin(){
-  [["scene",scenes],["condition",conditions],["keyword",keywords]].forEach(([id,a])=>{
-    const el=$(id); el.textContent=pick(a); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+function renderPrompts(animate = false){
+  const column = LANGS.indexOf(lang);
+  SLOT_IDS.forEach((id, i) => {
+    const el = $(id);
+    el.textContent = PROMPTS[GROUPS[i]][selection[i]][column];
+    if (animate) {
+      el.classList.remove("flash");
+      void el.offsetWidth;
+      el.classList.add("flash");
+    }
   });
+}
+function setLanguage(next, save = false){
+  lang = LANGS.includes(next) ? next : "en";
+  const t = UI[lang];
+  document.documentElement.lang = lang;
+  document.title = lang === "ja" ? "NARUSASUお題ガチャ" : "NARUSASU " + t.title;
+  $("lang").value = lang;
+  $("lang").setAttribute("aria-label", t.langLabel);
+  $("titleSuffix").textContent = t.title;
+  $("introMain").textContent = t.introMain;
+  $("introSub").textContent = t.introSub;
+  $("spin").textContent = t.spin;
+  $("shareX").textContent = t.shareX;
+  $("shareBsky").textContent = t.shareBsky;
+  $("note").textContent = t.note;
+  renderPrompts();
+  updateShare();
+  if (save) {
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch (_) {}
+  }
+}
+function spin(){
+  GROUPS.forEach((group, i) => {
+    selection[i] = Math.floor(Math.random() * PROMPTS[group].length);
+  });
+  renderPrompts(true);
   updateShare();
 }
 $("spin").addEventListener("click",spin);
-updateShare();
+$("lang").addEventListener("change", e => setLanguage(e.target.value, true));
+setLanguage(initialLanguage());
 </script>
 </body>
 </html>
