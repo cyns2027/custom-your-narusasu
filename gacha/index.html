@@ -557,8 +557,7 @@ ${t.shareLink}${pageUrl}
 function updateShare(){
   const text = currentText();
   $("shareX").href = "https://twitter.com/intent/tweet?text="+encodeURIComponent(text);
-  $("shareBsky").href = "https://bsky.app/intent/compose?text="+encodeURIComponent(text);
-}
+$("shareBsky").href = "https://bsky.app/intent/compose?text="+encodeURIComponent(text.replace(/[ \t]*(https?:\/\/)/, "\n$1"));}
 function renderPrompts(animate = false){
   const column = LANGS.indexOf(lang);
   SLOT_IDS.forEach((id, i) => {
