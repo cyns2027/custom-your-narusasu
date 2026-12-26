@@ -13,6 +13,55 @@
   let running = false;
   let activeId = null;
   let modalReturnTarget = null;
+  const i18n = window.CYNS_I18N;
+  const tr = (key, fallback) => i18n?.text(key) ?? fallback;
+  const localized = r => i18n?.release(r) || r;
+  const langSelect = document.getElementById('lang');
+
+  function renderStaticLanguage(){
+    const setText = (selector, value) => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = value;
+    };
+    setText('.tagline', tr('tagline','好きなナルサスを、好きなかたちで、好きなだけ！'));
+    setText('.release-title', '>> ' + tr('released','RELEASED INFORMATION'));
+    setText('#aboutButton', tr('contact','ABOUT / CONTACT'));
+    document.querySelector('.machine-zone')?.setAttribute('aria-label',tr('machineLabel','Information gacha'));
+    document.querySelector('.release')?.setAttribute('aria-label',tr('released','RELEASED INFORMATION'));
+    document.getElementById('modalClose').setAttribute('aria-label',tr('close','閉じる'));
+    const disclaimer = document.querySelector('.footer-disclaimer');
+    if (disclaimer) {
+      disclaimer.replaceChildren(
+        document.createTextNode(tr('footer1','本企画は個人による非公式ファン企画です。')),
+        document.createElement('br'),
+        document.createTextNode(tr('footer2','原作者・出版社・その他公式関係各社とは一切関係ありません。'))
+      );
+    }
+    if(langSelect) langSelect.value = i18n?.language || 'ja';
+  }
+
+  function refreshLanguage(value, save=true){
+    if (!i18n?.setLanguage(value, save)) return;
+    const previousCarousel = document.getElementById('releaseCarousel');
+    const pageIndex = previousCarousel ? Math.round(previousCarousel.scrollLeft/(previousCarousel.clientWidth || 1)) : 0;
+    renderStaticLanguage();
+    renderReleases();
+    const currentCarousel = document.getElementById('releaseCarousel');
+    if (currentCarousel && pageIndex) {
+      currentCarousel.scrollTo({left: currentCarousel.clientWidth * pageIndex, behavior:'instant'});
+    }
+    syncMachine();
+    // Preserve the current modal and OPEN ALL return path when another tab changes language.
+    if (modal.classList.contains('show')) {
+      const previousScroll = modalPanel.scrollTop;
+      if (activeId === 'all') openAllReleases(false);
+      else if (activeId === 'about') openAbout(false);
+      else if (activeId && releases.find(r=>r.id===activeId)?.type !== 'rally') openRelease(activeId,false,modalReturnTarget);
+      modalPanel.scrollTop = previousScroll;
+    } else if (modalKicker) {
+      modalKicker.textContent = tr('released','RELEASED INFORMATION');
+    }
+  }
 
   // Preserve v3.5.3 opening animation timing.
   requestAnimationFrame(() => {
@@ -22,8 +71,15 @@
 
   const escapeHtml = (value='') => String(value).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
   const openedKey = id => `cyns:release:v1:${id}:opened`;
-  const isOpened = id => localStorage.getItem(openedKey(id)) === '1';
-  const setOpened = id => localStorage.setItem(openedKey(id), '1');
+  const openedInMemory = new Set();
+  const isOpened = id => {
+    try { return openedInMemory.has(id) || localStorage.getItem(openedKey(id)) === '1'; }
+    catch (_) { return openedInMemory.has(id); }
+  };
+  const setOpened = id => {
+    openedInMemory.add(id);
+    try { localStorage.setItem(openedKey(id), '1'); } catch (_) {}
+  };
   const published = () => releases.filter(r => r.published);
   const future = () => releases.filter(r => !r.published);
 
@@ -45,6 +101,7 @@
   }
 
   function releaseCardHtml(r){
+    r = localized(r);
     const media = r.thumbnail
       ? `<img src="${escapeHtml(r.thumbnail)}" alt="${escapeHtml(r.thumbnailAlt || r.title || r.name || '')}">`
       : `<span class="release-thumb-empty" aria-hidden="true"></span>`;
@@ -60,10 +117,10 @@
           ${media}
           <span class="release-card-copy">
             <span class="release-card-date">${escapeHtml(r.dateLabel || '')}</span>
-            <strong class="release-card-name">${escapeHtml(r.name || r.title || 'INFORMATION')}</strong>
+            <strong class="release-card-name">${escapeHtml(r.name || r.title || tr('information','INFORMATION'))}</strong>
           </span>
         </span>
-        ${r.pinned ? '<span class="release-card-pin" aria-label="Pinned">PIN</span>' : ''}
+        ${r.pinned ? `<span class="release-card-pin" aria-label="${escapeHtml(tr('pin','Pinned'))}">PIN</span>` : ''}
       </button>`;
   }
 
@@ -100,8 +157,8 @@
 
   function renderCarouselDots(totalPages){
     if(totalPages <= 1) return '';
-    return `<div class="release-dots" aria-label="Release pages">
-      ${Array.from({length:totalPages},(_,i)=>`<button type="button" class="release-dot${i===0?' is-active':''}" data-release-page="${i}" aria-label="${i+1}ページ目"></button>`).join('')}
+    return `<div class="release-dots" aria-label="${escapeHtml(tr('pages','Release pages'))}">
+      ${Array.from({length:totalPages},(_,i)=>`<button type="button" class="release-dot${i===0?' is-active':''}" data-release-page="${i}" aria-label="${escapeHtml(tr('page','{n}ページ目').replace('{n}',i+1))}"></button>`).join('')}
     </div>`;
   }
 
@@ -110,7 +167,7 @@
     const pages = [first, ...remainingReleasePanels(first)];
 
     if(!pages.some(page => page.length)){
-      releaseList.innerHTML = `<div class="release-empty">INFORMATION COMING SOON</div>`;
+      releaseList.innerHTML = `<div class="release-empty">${escapeHtml(tr('soon','INFORMATION COMING SOON'))}</div>`;
       return;
     }
 
@@ -124,7 +181,7 @@
           </div>`).join('')}
       </div>
       ${renderCarouselDots(pages.length)}
-      <button class="release-all-button" id="releaseAllButton" type="button">OPEN ALL</button>`;
+      <button class="release-all-button" id="releaseAllButton" type="button">${escapeHtml(tr('openAll','OPEN ALL'))}</button>`;
 
     releaseList.querySelectorAll('.release-card').forEach(btn => {
       btn.addEventListener('click', () => openRelease(btn.dataset.releaseId, true));
@@ -159,12 +216,13 @@
   }
 
   function openAllReleases(updateHash=true){
-    const items = publishedNewest();
+    const items = publishedNewest().map(localized);
     activeId = 'all';
+    modalReturnTarget = null;
 
     if(modalKicker){
       modalKicker.hidden = false;
-      modalKicker.textContent = 'ALL INFORMATION';
+      modalKicker.textContent = tr('all','ALL INFORMATION');
     }
 
     const cards = items.length
@@ -176,15 +234,15 @@
                 : `<span class="release-thumb-empty" aria-hidden="true"></span>`}
             </span>
             <span class="release-all-meta">
-              <strong>${escapeHtml(r.name || r.title || 'INFORMATION')}</strong>
+              <strong>${escapeHtml(r.name || r.title || tr('information','INFORMATION'))}</strong>
               <small>${escapeHtml(r.dateLabel || '')}</small>
             </span>
           </button>`).join('')
-      : `<p class="release-all-empty">まだ公開済みの情報はありません。</p>`;
+      : `<p class="release-all-empty">${escapeHtml(tr('empty','まだ公開済みの情報はありません。'))}</p>`;
 
     modalContent.innerHTML = `
       <div class="modal-heading">
-        <h2 id="modalTitle">ALL INFORMATION</h2>
+        <h2 id="modalTitle">${escapeHtml(tr('all','ALL INFORMATION'))}</h2>
       </div>
       <div class="release-all-grid">${cards}</div>`;
 
@@ -209,14 +267,14 @@
     const target = nextCapsule();
     if(!target){
       turnButton.disabled = true;
-      turnButton.textContent = 'ハンドルをまわす';
+      turnButton.textContent = tr('turn','ハンドルをまわす');
       return;
     }
     turnButton.disabled = false;
     if(isOpened(target.id)){
-      turnButton.textContent = 'もう一度まわす';
+      turnButton.textContent = tr('again','もう一度まわす');
     }else{
-      turnButton.textContent = 'ハンドルをまわす';
+      turnButton.textContent = tr('turn','ハンドルをまわす');
     }
   }
 
@@ -240,9 +298,11 @@
 
   function openAbout(updateHash=true){
     activeId = 'about';
+    modalReturnTarget = null;
     if(modalKicker) modalKicker.hidden = true;
 
-    const about = window.CYNS_ABOUT || {};
+    const originalAbout = window.CYNS_ABOUT || {};
+    const about = i18n?.about(originalAbout) || originalAbout;
     const introHtml = (about.intro || []).map(p => `<p>${p}</p>`).join('');
     const creditsHtml = (about.credits || []).map(item => {
       const content = item.href
@@ -258,7 +318,7 @@
 
     modalContent.innerHTML = `
       <div class="modal-heading">
-        <h2 id="modalTitle">${about.title || 'ABOUT'}</h2>
+        <h2 id="modalTitle">${escapeHtml(about.title || tr('about','ABOUT'))}</h2>
       </div>
 
       <div class="modal-body">
@@ -280,8 +340,8 @@
   }
 
   function openRelease(id, updateHash=true, returnTarget=null){
-    if(modalKicker){ modalKicker.hidden = false; modalKicker.textContent = 'RELEASED INFORMATION'; }
-    const r = releases.find(x => x.id === id && x.published);
+    if(modalKicker){ modalKicker.hidden = false; modalKicker.textContent = tr('released','RELEASED INFORMATION'); }
+    const r = localized(releases.find(x => x.id === id && x.published));
     if(!r) return false;
     activeId = r.id;
     modalReturnTarget = returnTarget;
@@ -317,7 +377,7 @@
     document.body.style.overflow = '';
     activeId = null;
     modalReturnTarget = null;
-    if(modalKicker){ modalKicker.hidden = false; modalKicker.textContent = 'RELEASED INFORMATION'; }
+    if(modalKicker){ modalKicker.hidden = false; modalKicker.textContent = tr('released','RELEASED INFORMATION'); }
     if(location.hash) history.replaceState(null,'',location.pathname + location.search);
   }
 
@@ -357,6 +417,17 @@
   document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
   window.addEventListener('hashchange', openHash);
 
+  if (langSelect && i18n) {
+    langSelect.addEventListener('change', () => refreshLanguage(langSelect.value));
+    window.addEventListener('storage', e => {
+      if (e.key === i18n.STORAGE_KEY && e.newValue && e.newValue !== i18n.language) {
+        refreshLanguage(e.newValue, false);
+      }
+    });
+  } else if (langSelect) {
+    langSelect.disabled = true; // Keep the original Japanese site usable if i18n.js is absent.
+  }
+  renderStaticLanguage();
   renderReleases();
   syncMachine();
   openHash();
