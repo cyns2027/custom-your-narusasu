@@ -549,3 +549,64 @@ body::before{
     line-height:1.2;
   }
 }
+
+/* v4.5 — language selection and localized text wrapping only.
+   Machine, carousel, modal sizes and Japanese logo remain unchanged. */
+.language{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap:8px;
+  margin:-30px 0 18px;
+  color:var(--gray);
+}
+.language label{
+  font:800 10px "Oxanium","Arial Black",sans-serif;
+  letter-spacing:.06em;
+}
+.language select{
+  min-width:132px;
+  max-width:100%;
+  min-height:34px;
+  padding:5px 9px;
+  border:1px solid #d0d2d6;
+  border-radius:0;
+  background:#fff;
+  color:var(--ink);
+  font:900 12px "Noto Sans JP","Noto Sans SC","Noto Sans KR","Noto Sans Thai",Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+}
+.language select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+html:lang(zh-CN) body{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+html:lang(ko) body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+html:lang(th) body{font-family:"Noto Sans Thai",Tahoma,"Leelawadee UI",sans-serif}
+html:not(:lang(ja)) .tagline,
+html:not(:lang(ja)) .modal-body,
+html:not(:lang(ja)) .modal h2,
+html:not(:lang(ja)) .modal-action,
+html:not(:lang(ja)) .release-card-name,
+html:not(:lang(ja)) .release-all-meta strong,
+html:not(:lang(ja)) .about-key,
+html:not(:lang(ja)) .about-value{overflow-wrap:anywhere}
+html:not(:lang(ja)) .release-card,
+html:not(:lang(ja)) .release-all-card,
+html:not(:lang(ja)) .release-card-name,
+html:not(:lang(ja)) .release-all-meta strong,
+html:not(:lang(ja)) .turn-button,
+html:not(:lang(ja)) .release-all-button,
+html:not(:lang(ja)) .about-link{font-family:inherit}
+html:not(:lang(ja)) .about-link,
+html:not(:lang(ja)) .release-all-button{letter-spacing:.03em}
+html:not(:lang(ja)) .footer .footer-disclaimer{
+  font-family:inherit;
+  letter-spacing:0;
+}
+html:not(:lang(ja)) .modal-top{padding-right:42px;min-height:26px}
+html:not(:lang(ja)) .turn-button{max-width:100%;white-space:normal}
+html:not(:lang(ja)) .release-card-copy{padding-top:30px}
+html:lang(th) .release-card-name{line-height:1.45}
+@media(max-width:640px){
+  .language{margin:-28px 0 15px}
+  .language select{min-width:125px;font-size:12px;min-height:34px}
+  html:not(:lang(ja)) .release-card-copy{padding-top:20px}
+  html:not(:lang(ja)) .tagline{line-height:1.55}
+}
